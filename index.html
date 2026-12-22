@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Real Estate 3D Digital Sales Platform — Pune & PCMC</title>
+<style>
+  :root {
+    --ivory: #FAF8F5;
+    --card: #FFFFFF;
+    --border: #E5E0D8;
+    --navy: #132238;
+    --charcoal: #2B3440;
+    --sage: #3A6B5C;
+    --ochre: #C28542;
+    --st-avail: #2E7D5B;
+    --st-hold: #D9822B;
+    --st-res: #2B6CB0;
+    --st-booked: #6B46C1;
+    --st-sold: #718096;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--ivory); color: var(--charcoal); line-height: 1.5; }
+  header {
+    position: sticky; top: 0; z-index: 40; background: rgba(250,248,245,0.96);
+    border-bottom: 1px solid var(--border); backdrop-filter: blur(8px);
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+  .nav-bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; gap: 12px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--navy); font-size: 16px; }
+  .brand-dot { width: 12px; height: 12px; background: var(--ochre); border-radius: 3px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab-btn {
+    border: 1px solid var(--border); background: var(--card); color: var(--charcoal);
+    padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .lang-group { display: flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; background: #fff; }
+  .lang-btn { border: none; background: transparent; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--charcoal); }
+  .lang-btn.active { background: var(--navy); color: #fff; }
+
+  main { padding: 24px 0 60px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .banner {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px 22px; margin-bottom: 20px; display: flex; justify-content: space-between;
+    align-items: center; flex-wrap: wrap; gap: 14px;
+  }
+  .badge { display: inline-block; background: rgba(58,107,92,0.12); color: var(--sage); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; }
+  h1 { font-size: 24px; color: var(--navy); margin-top: 4px; }
+  h2 { font-size: 18px; color: var(--navy); margin-bottom: 12px; }
+  .sub { font-size: 13px; color: #5A6573; }
+
+  .btn {
+    border: none; border-radius: 8px; padding: 9px 15px; font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .btn:hover { opacity: 0.9; }
+  .btn-primary { background: var(--ochre); color: #fff; }
+  .btn-navy { background: var(--navy); color: #fff; }
+  .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--border); }
+
+  .explorer-grid { display: grid; grid-template-columns: 1fr 340px; gap: 18px; }
+  @media (max-width: 960px) { .explorer-grid { grid-template-columns: 1fr; } }
+  .stage-card {
+    background: var(--navy); border-radius: 14px; border: 1px solid var(--border);
+    position: relative; overflow: hidden; min-height: 520px; display: flex; flex-direction: column;
+  }
+  .stage-toolbar {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    padding: 12px 14px; background: rgba(19,34,56,0.92); border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .stage-controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .chip {
+    background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.18);
+    padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .chip.active { background: var(--ochre); border-color: var(--ochre); }
+  #canvas3d { width: 100%; height: 460px; display: block; cursor: grab; }
+  #canvas3d:active { cursor: grabbing; }
+  #view2d { display: none; padding: 20px; background: var(--ivory); min-height: 460px; }
+  .floor-plate { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 10px; margin-top: 12px; }
+  .unit-tile {
+    background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 10px;
+    cursor: pointer; text-align: left; transition: transform 0.12s, border-color 0.12s;
+  }
+  .unit-tile:hover { transform: translateY(-2px); border-color: var(--ochre); }
+  .unit-tile.selected { border: 2px solid var(--navy); box-shadow: 0 4px 12px rgba(19,34,56,0.12); }
+
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; padding: 10px 14px; background: #fff; border-top: 1px solid var(--border); font-size: 12px; }
+  .leg-item { display: flex; align-items: center; gap: 5px; }
+  .leg-dot { width: 10px; height: 10px; border-radius: 3px; }
+
+  .side-panel { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 18px; height: fit-content; }
+  .price-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px dashed var(--border); }
+  .price-row.total { border-bottom: none; font-weight: 700; font-size: 15px; color: var(--navy); padding-top: 10px; }
+
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  select, input {
+    padding: 8px 11px; border: 1px solid var(--border); border-radius: 8px;
+    background: #fff; font-size: 13px; color: var(--charcoal);
+  }
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 18px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: #64748B; background: #FAF8F5; }
+  .pill { display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; color: #fff; }
+
+  .two-col { display: grid; grid-template-columns: 380px 1fr; gap: 18px; }
+  @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--navy); }
+  .form-group input, .form-group select { width: 100%; }
+  .alert { padding: 10px 12px; border-radius: 8px; font-size: 12px; margin-top: 10px; display: none; }
+  .alert.ok { background: rgba(46,125,91,0.12); color: #1F5B42; display: block; }
+  .alert.warn { background: rgba(217,130,43,0.15); color: #9A5510; display: block; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .kpi-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .kpi-label { font-size: 12px; color: #64748B; font-weight: 600; }
+  .kpi-val { font-size: 22px; font-weight: 800; color: var(--navy); margin-top: 6px; }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(19,34,56,0.6); z-index: 100;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal { background: #fff; border-radius: 14px; max-width: 440px; width: 100%; padding: 22px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav-bar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span id="t-brand">Sahyadri Developments • Pune &amp; PCMC</span>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="explorer" id="t-tab-3d">3D / 2D Explorer</button>
+      <button class="tab-btn" data-tab="inventory" id="t-tab-inv">Live Inventory</button>
+      <button class="tab-btn" data-tab="crm" id="t-tab-crm">CRM &amp; Leads</button>
+      <button class="tab-btn" data-tab="dashboard" id="t-tab-dash">Executive KPIs</button>
+    </div>
+    <div class="lang-group">
+      <button class="lang-btn active" data-lang="en">EN</button>
+      <button class="lang-btn" data-lang="mr">मराठी</button>
+      <button class="lang-btn" data-lang="hi">हिंदी</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="banner">
+    <div>
+      <span class="badge" id="t-rera">MahaRERA Reg: P52100048291 • Pilot Project 1</span>
+      <h1 id="t-title">Sahyadri Greens Residency &amp; High-Street, Wakad</h1>
+      <p class="sub" id="t-sub">Studio, 1BHK, 2BHK Flats &amp; Ground Commercial Shops • Live PostgreSQL-backed Inventory Simulation</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-outline" onclick="switchTab('crm')" id="t-cta-visit">Schedule Site Visit</button>
+      <button class="btn btn-primary" onclick="switchTab('dashboard')" id="t-cta-kpi">View Live KPIs</button>
+    </div>
+  </div>
+
+  <!-- VIEW 1: 3D / 2D EXPLORER -->
+  <section id="view-explorer" class="view active">
+    <div class="explorer-grid">
+      <div class="stage-card">
+        <div class="stage-toolbar">
+          <div class="stage-controls">
+            <button class="chip active" id="btn-tower-a" onclick="selectTower('Tower A')">Tower A (G+8)</button>
+            <button class="chip" id="btn-tower-b" onclick="selectTower('Tower B')">Tower B (G+8)</button>
+            <select id="floor-select" onchange="selectFloor(this.value)" style="padding:4px 8px;font-size:12px;">
+              <option value="ALL">All Floors (3D Orbit)</option>
+              <option value="0">Ground (Commercial Shops)</option>
+              <option value="1">Floor 1 (Exploded)</option>
+              <option value="2">Floor 2 (Exploded)</option>
+              <option value="3">Floor 3 (Exploded)</option>
+              <option value="4">Floor 4 (Exploded)</option>
+            </select>
+          </div>
+          <div class="stage-controls">
+            <button class="chip" id="btn-toggle-2d" onclick="toggle2D()">Switch to 2D Floor Plan</button>
+          </div>
+        </div>
+
+        <canvas id="canvas3d"></canvas>
+
+        <div id="view2d">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="color:var(--navy);font-size:14px;">Interactive 2D Unit Plate (Auto-Synced with Live Inventory)</strong>
+            <span class="sub">Click any flat or shop to inspect pricing &amp; book</span>
+          </div>
+          <div id="plate-grid" class="floor-plate"></div>
+        </div>
+
+        <div class="legend">
+          <span class="leg-item"><span class="leg-dot" style="background:var(--st-avail)"></span>Available</span>
+          <span class="leg-item"><span class="leg-dot" style="background:var(--st-hold)"></span>Enquiry/Hold</span>
+          <span class="leg-item"><span class="leg-dot" style="background:var(--st-res)"></span>Reserved</span>
+          <span class="leg-item"><span class="leg-dot" style="background:var(--st-booked)"></span>Booked</span>
+          <span class="leg-item"><span class="leg-dot" style="background:var(--st-sold)"></span>Sold</span>
+          <span class="sub" style="margin-left:auto;">Drag 3D canvas to rotate 360° • Click unit to inspect</span>
+        </div>
+      </div>
+
+      <aside class="side-panel" id="unit-panel">
+        <span class="badge" id="u-config">SELECT A UNIT</span>
+        <h2 id="u-title" style="margin-top:6px;">Click any Flat or Shop</h2>
+        <p class="sub" id="u-meta">3D mesh maps 1:1 to database entity ID. Prices &amp; availability are fetched live.</p>
+
+        <div id="u-details" style="display:none;margin-top:14px;">
+          <div class="price-row"><span>Mesh Node ID</span><strong id="u-mesh"></strong></div>
+          <div class="price-row"><span>Status</span><span id="u-status-pill"></span></div>
+          <div class="price-row"><span>RERA Carpet Area</span><strong id="u-carpet"></strong></div>
+          <div class="price-row"><span>Facing / Frontage</span><strong id="u-facing"></strong></div>
+          <div class="price-row"><span>Base Price</span><span id="u-base"></span></div>
+          <div class="price-row"><span>Floor Rise</span><span id="u-rise"></span></div>
+          <div class="price-row"><span>Parking &amp; Other Charges</span><span id="u-other"></span></div>
+          <div class="price-row total"><span>Total Display Price</span><span id="u-total"></span></div>
+
+          <div style="margin-top:16px;display:flex;gap:8px;">
+            <button class="btn btn-primary" style="flex:1;" id="btn-book-unit" onclick="openBookingModal()">Book Online (Token)</button>
+            <button class="btn btn-outline" onclick="switchTab('crm')">Enquire</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- VIEW 2: LIVE INVENTORY MATRIX -->
+  <section id="view-inventory" class="view">
+    <div class="filters">
+      <select id="f-tower" onchange="renderInventory()">
+        <option value="ALL">All Towers</option>
+        <option value="Tower A">Tower A</option>
+        <option value="Tower B">Tower B</option>
+      </select>
+      <select id="f-config" onchange="renderInventory()">
+        <option value="ALL">All Configurations</option>
+        <option value="STUDIO">Studio</option>
+        <option value="1BHK">1BHK</option>
+        <option value="2BHK">2BHK</option>
+        <option value="SHOP">Commercial Shop</option>
+      </select>
+      <select id="f-status" onchange="renderInventory()">
+        <option value="ALL">All Statuses</option>
+        <option value="AVAILABLE">Available</option>
+        <option value="ENQUIRY_HOLD">Enquiry/Hold</option>
+        <option value="RESERVED">Reserved</option>
+        <option value="BOOKED">Booked</option>
+        <option value="SOLD">Sold</option>
+      </select>
+    </div>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Unit</th><th>Tower / Floor</th><th>Config</th><th>RERA Carpet</th>
+            <th>Mesh ID</th><th>Total Price (INR)</th><th>Status</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="inv-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- VIEW 3: CRM LEAD CAPTURE -->
+  <section id="view-crm" class="view">
+    <div class="two-col">
+      <div class="card">
+        <h2>Capture Lead (Duplicate Check + Round-Robin)</h2>
+        <form id="lead-form" onsubmit="submitLead(event)">
+          <div class="form-group"><label>Full Name *</label><input id="l-name" required placeholder="e.g., Rohan Kulkarni" /></div>
+          <div class="form-group"><label>Mobile (10-digit Indian) *</label><input id="l-mobile" required placeholder="9822012345" /></div>
+          <div class="form-group"><label>Configuration Interest</label>
+            <select id="l-config"><option>1BHK</option><option>2BHK</option><option>STUDIO</option><option>SHOP</option></select>
+          </div>
+          <div class="form-group"><label>Lead Source</label>
+            <select id="l-source"><option>WEBSITE</option><option>WHATSAPP</option><option>CHANNEL_PARTNER</option><option>WALK_IN</option><option>META_ADS</option></select>
+          </div>
+          <button type="submit" class="btn btn-navy" style="width:100%;">Submit Lead</button>
+          <div id="lead-alert" class="alert"></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Live Sales Pipeline &amp; Round-Robin Allocation</h2>
+        <table>
+          <thead><tr><th>Lead Name</th><th>Mobile</th><th>Config</th><th>Source</th><th>Assigned Exec</th><th>Stage</th></tr></thead>
+          <tbody id="crm-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: EXECUTIVE KPI DASHBOARD -->
+  <section id="view-dashboard" class="view">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+      <h2>Consolidated Management Dashboard (Live Figures)</h2>
+      <button class="btn btn-navy" onclick="exportCSV()">Export Management Report (.csv)</button>
+    </div>
+    <div class="kpi-grid" id="kpi-grid"></div>
+    <div class="card">
+      <h2>Recent Online Bookings &amp; Razorpay Test Mode Receipts</h2>
+      <table>
+        <thead><tr><th>Booking Ref</th><th>Unit</th><th>Buyer</th><th>Token Paid</th><th>Agreement Value</th><th>Status</th></tr></thead>
+        <tbody id="bookings-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- RAZORPAY TEST MODE BOOKING MODAL -->
+<div class="modal-bg" id="booking-modal">
+  <div class="modal">
+    <span class="badge">Razorpay Test Mode • Row-Locked Hold</span>
+    <h2 style="margin-top:8px;" id="m-unit-title">Book Unit</h2>
+    <p class="sub" id="m-token-info"></p>
+    <div class="form-group" style="margin-top:14px;">
+      <label>Buyer Full Name *</label>
+      <input id="b-name" placeholder="Enter buyer name" />
+    </div>
+    <div class="form-group">
+      <label>Buyer Mobile *</label>
+      <input id="b-mobile" placeholder="9822012345" />
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="confirmBooking()">Simulate Razorpay Capture</button>
+      <button class="btn btn-outline" onclick="closeBookingModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const I18N = {
+  en: {
+    brand: "Sahyadri Developments • Pune & PCMC",
+    tab3d: "3D / 2D Explorer", tabInv: "Live Inventory", tabCrm: "CRM & Leads", tabDash: "Executive KPIs",
+    title: "Sahyadri Greens Residency & High-Street, Wakad",
+    sub: "Studio, 1BHK, 2BHK Flats & Ground Commercial Shops • Live PostgreSQL-backed Inventory Simulation",
+    ctaVisit: "Schedule Site Visit", ctaKpi: "View Live KPIs"
+  },
+  mr: {
+    brand: "सह्याद्री डेव्हलपमेंट्स • पुणे आणि पिंपरी-चिंचवड",
+    tab3d: "3D / 2D एक्सप्लोरर", tabInv: "लाइव्ह इन्व्हेंटरी", tabCrm: "CRM आणि लीड्स", tabDash: "डॅशबोर्ड (KPI)",
+    title: "सह्याद्री ग्रीन्स रेसिडेन्सी आणि शॉप्स, वाकड",
+    sub: "स्टुडिओ, १ बीएचके, २ बीएचके फ्लॅट्स आणि कमर्शियल दुकाने • महारेरा नोंदणीकृत",
+    ctaVisit: "साईट व्हिजिट बुक करा", ctaKpi: "लाइव्ह KPI पहा"
+  },
+  hi: {
+    brand: "सह्याद्री डेवलपमेंट्स • पुणे और पीसीएमसी",
+    tab3d: "3D / 2D एक्सप्लोरर", tabInv: "लाइव इन्वेंटरी", tabCrm: "CRM और लीड्स", tabDash: "एग्जीक्यूटिव KPI",
+    title: "सह्याद्री ग्रीन्स रेजीडेंसी एवं शॉप्स, वाकड",
+    sub: "स्टूडियो, 1BHK, 2BHK फ्लैट्स और कमर्शियल शॉप्स • महारेरा पंजीकृत",
+    ctaVisit: "साइट विजिट बुक करें", ctaKpi: "लाइव KPI देखें"
+  }
+};
+
+const STATUS_COLOR = {
+  AVAILABLE: "#2E7D5B", ENQUIRY_HOLD: "#D9822B", RESERVED: "#2B6CB0", BOOKED: "#6B46C1", SOLD: "#718096"
+};
+
+const units = [];
+const configs = ["STUDIO", "1BHK", "2BHK", "2BHK"];
+const statusesInit = ["AVAILABLE", "AVAILABLE", "AVAILABLE", "RESERVED", "BOOKED", "SOLD", "ENQUIRY_HOLD"];
+let idx = 0;
+
+["Tower A", "Tower B"].forEach((tower, tIdx) => {
+  const tCode = tIdx === 0 ? "A" : "B";
+  for (let s = 1; s <= 4; s++) {
+    const base = 7800000 + s * 250000;
+    const other = 250000;
+    units.push({
+      id: `u-${tCode}-G-${s}`, tower, floor: 0, unitNumber: `${tCode}-SH-0${s}`,
+      meshNodeId: `SHOP_${tCode}_G_0${s}`, config: "SHOP", unitType: "COMMERCIAL",
+      carpet: 320 + s * 25, facing: "Main Road East (14ft Frontage)",
+      basePrice: base, floorRise: 0, otherCharges: other, totalPrice: base + other,
+      status: s === 2 ? "BOOKED" : "AVAILABLE", slotIdx: s - 1
+    });
+  }
+  for (let fl = 1; fl <= 4; fl++) {
+    for (let u = 1; u <= 4; u++) {
+      const cfg = configs[(u - 1) % 4];
+      const base = cfg === "STUDIO" ? 3600000 : cfg === "1BHK" ? 4950000 : 6850000;
+      const rise = fl * 55000;
+      const other = 350000;
+      units.push({
+        id: `u-${tCode}-${fl}0${u}`, tower, floor: fl, unitNumber: `${tCode}-${fl}0${u}`,
+        meshNodeId: `BLD_${tCode}_${fl}0${u}`, config: cfg, unitType: "RESIDENTIAL",
+        carpet: cfg === "STUDIO" ? 365 : cfg === "1BHK" ? 515 : 745,
+        facing: u % 2 === 0 ? "East-West Garden" : "North-East Park",
+        basePrice: base, floorRise: rise, otherCharges: other, totalPrice: base + rise + other,
+        status: statusesInit[(idx++) % statusesInit.length], slotIdx: u - 1
+      });
+    }
+  }
+});
+
+const executives = ["Priya Deshmukh", "Amit Joshi", "Snehal Patil"];
+let rrIndex = 0;
+const leads = [
+  { name: "Vikram Gokhale", mobile: "+919822011111", config: "2BHK", source: "WEBSITE", exec: executives[0], stage: "BOOKED", dup: false },
+  { name: "Meera Joshi", mobile: "+919822022222", config: "1BHK", source: "CHANNEL_PARTNER", exec: executives[1], stage: "SITE_VISIT_COMPLETED", dup: false },
+  { name: "Suresh Pawar", mobile: "+919822033333", config: "SHOP", source: "WHATSAPP", exec: executives[2], stage: "NEGOTIATION", dup: false }
+];
+
+const bookings = [
+  { ref: "PRJ01-2026-10421", unit: "A-104", buyer: "Vikram Gokhale", token: 50000, value: 7255000, status: "CONFIRMED" },
+  { ref: "PRJ01-2026-10422", unit: "A-SH-02", buyer: "Desai Enterprises", token: 100000, value: 8550000, status: "CONFIRMED" }
+];
+
+let activeTower = "Tower A";
+let activeFloor = "ALL";
+let is2D = false;
+let selectedUnit = units[0];
+
+const canvas = document.getElementById("canvas3d");
+const ctx = canvas.getContext("2d");
+let yaw = 0.65, pitch = 0.48, dragging = false, lastX = 0, lastY = 0;
+let hitBoxes = [];
+
+function project3D(x, y, z, cx, cy, scale) {
+  const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+  const rx = x * cosY - z * sinY;
+  const rz = x * sinY + z * cosY;
+  const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+  const ry = y * cosP - rz * sinP;
+  const depth = y * sinP + rz * cosP;
+  return { sx: cx + rx * scale, sy: cy - ry * scale, depth };
+}
+
+function drawBox3D(cx, cy, scale, x, y, z, w, h, d, color, label, isSelected, unitRef) {
+  const pts = [
+    [x, y, z], [x+w, y, z], [x+w, y, z+d], [x, y, z+d],
+    [x, y+h, z], [x+w, y+h, z], [x+w, y+h, z+d], [x, y+h, z+d]
+  ].map(p => project3D(p[0], p[1], p[2], cx, cy, scale));
+
+  const faces = [
+    { idx: [4,5,6,7], shade: 1.05 },
+    { idx: [0,1,5,4], shade: 0.85 },
+    { idx: [1,2,6,5], shade: 0.72 },
+    { idx: [2,3,7,6], shade: 0.80 },
+    { idx: [3,0,4,7], shade: 0.68 }
+  ];
+
+  const avgDepth = pts.reduce((a, p) => a + p.depth, 0) / 8;
+  return { pts, faces, color, label, isSelected, unitRef, avgDepth };
+}
+
+function render3D() {
+  if (is2D) return;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * devicePixelRatio;
+  canvas.height = rect.height * devicePixelRatio;
+  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+
+  const W = rect.width, H = rect.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, "#132238"); grad.addColorStop(1, "#1F3552");
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+  const cx = W / 2, cy = H * 0.66, scale = Math.min(W, H) / 14;
+  const filtered = units.filter(u => u.tower === activeTower && (activeFloor === "ALL" || u.floor === Number(activeFloor)));
+
+  const boxes = [];
+  filtered.forEach(u => {
+    const col = u.slotIdx % 2, row = Math.floor(u.slotIdx / 2);
+    const gap = activeFloor === "ALL" ? 0.15 : 0.45;
+    const x = (col - 0.5) * (2.2 + gap) - 1.1;
+    const z = (row - 0.5) * (2.2 + gap) - 1.1;
+    const y = (activeFloor === "ALL" ? u.floor * 1.15 : 0.8);
+    boxes.push(drawBox3D(cx, cy, scale, x, y, z, 2.0, 0.95, 2.0, STATUS_COLOR[u.status], u.unitNumber, selectedUnit?.id === u.id, u));
+  });
+
+  boxes.sort((a, b) => a.avgDepth - b.avgDepth);
+  hitBoxes = [];
+
+  boxes.forEach(b => {
+    const topPts = b.faces[0].idx.map(i => b.pts[i]);
+    b.faces.forEach(f => {
+      ctx.beginPath();
+      f.idx.forEach((pi, k) => {
+        const p = b.pts[pi];
+        if (k === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
+      });
+      ctx.closePath();
+      ctx.fillStyle = b.color;
+      ctx.globalAlpha = f.shade > 1 ? 0.96 : f.shade;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = b.isSelected ? "#FFFFFF" : "rgba(19,34,56,0.55)";
+      ctx.lineWidth = b.isSelected ? 2.4 : 1;
+      ctx.stroke();
+    });
+
+    const tx = topPts.reduce((s, p) => s + p.sx, 0) / 4;
+    const ty = topPts.reduce((s, p) => s + p.sy, 0) / 4;
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 10px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(b.label, tx, ty + 3);
+
+    hitBoxes.push({ x: tx, y: ty, r: scale * 0.85, unit: b.unitRef });
+  });
+}
+
+canvas.addEventListener("mousedown", e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+window.addEventListener("mouseup", () => dragging = false);
+window.addEventListener("mousemove", e => {
+  if (!dragging) return;
+  yaw += (e.clientX - lastX) * 0.01;
+  pitch = Math.max(0.2, Math.min(1.1, pitch + (e.clientY - lastY) * 0.008));
+  lastX = e.clientX; lastY = e.clientY;
+  render3D();
+});
+canvas.addEventListener("click", e => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  for (let i = hitBoxes.length - 1; i >= 0; i--) {
+    const h = hitBoxes[i];
+    if (Math.hypot(mx - h.x, my - h.y) <= h.r) { selectUnit(h.unit); break; }
+  }
+});
+
+function fmtINR(n) { return "₹" + Number(n).toLocaleString("en-IN"); }
+
+function selectUnit(u) {
+  selectedUnit = u;
+  document.getElementById("u-details").style.display = "block";
+  document.getElementById("u-config").textContent = `${u.tower} • ${u.config}`;
+  document.getElementById("u-title").textContent = `Unit ${u.unitNumber}`;
+  document.getElementById("u-meta").textContent = `Floor ${u.floor === 0 ? "Ground" : u.floor} • ${u.unitType}`;
+  document.getElementById("u-mesh").textContent = u.meshNodeId;
+  document.getElementById("u-status-pill").innerHTML = `<span class="pill" style="background:${STATUS_COLOR[u.status]}">${u.status}</span>`;
+  document.getElementById("u-carpet").textContent = `${u.carpet} sq.ft`;
+  document.getElementById("u-facing").textContent = u.facing;
+  document.getElementById("u-base").textContent = fmtINR(u.basePrice);
+  document.getElementById("u-rise").textContent = fmtINR(u.floorRise);
+  document.getElementById("u-other").textContent = fmtINR(u.otherCharges);
+  document.getElementById("u-total").textContent = fmtINR(u.totalPrice);
+  const btn = document.getElementById("btn-book-unit");
+  btn.disabled = u.status !== "AVAILABLE";
+  btn.textContent = u.status === "AVAILABLE" ? "Book Online (Token)" : `Status: ${u.status}`;
+  btn.style.opacity = u.status === "AVAILABLE" ? "1" : "0.5";
+  render3D(); render2D();
+}
+
+function selectTower(t) {
+  activeTower = t;
+  document.getElementById("btn-tower-a").classList.toggle("active", t === "Tower A");
+  document.getElementById("btn-tower-b").classList.toggle("active", t === "Tower B");
+  render3D(); render2D();
+}
+
+function selectFloor(f) { activeFloor = f; render3D(); render2D(); }
+
+function toggle2D() {
+  is2D = !is2D;
+  canvas.style.display = is2D ? "none" : "block";
+  document.getElementById("view2d").style.display = is2D ? "block" : "none";
+  document.getElementById("btn-toggle-2d").textContent = is2D ? "Switch to 3D Orbit" : "Switch to 2D Floor Plan";
+  if (is2D) render2D(); else render3D();
+}
+
+function render2D() {
+  const plate = document.getElementById("plate-grid");
+  const list = units.filter(u => u.tower === activeTower && (activeFloor === "ALL" || u.floor === Number(activeFloor)));
+  plate.innerHTML = list.map(u => `
+    <button class="unit-tile ${selectedUnit?.id === u.id ? "selected" : ""}" onclick="selectUnitById('${u.id}')">
+      <div style="font-weight:700;color:var(--navy);">${u.unitNumber}</div>
+      <div style="font-size:11px;color:#64748B;">${u.config} • ${u.carpet} sqft</div>
+      <div style="font-size:12px;font-weight:700;margin:4px 0;">${fmtINR(u.totalPrice)}</div>
+      <span class="pill" style="background:${STATUS_COLOR[u.status]}">${u.status}</span>
+    </button>
+  `).join("");
+}
+
+function selectUnitById(id) { const u = units.find(x => x.id === id); if (u) selectUnit(u); }
+
+function renderInventory() {
+  const ft = document.getElementById("f-tower").value;
+  const fc = document.getElementById("f-config").value;
+  const fs = document.getElementById("f-status").value;
+  const rows = units.filter(u => (ft==="ALL"||u.tower===ft) && (fc==="ALL"||u.config===fc) && (fs==="ALL"||u.status===fs));
+  document.getElementById("inv-tbody").innerHTML = rows.map(u => `
+    <tr>
+      <td><strong>${u.unitNumber}</strong></td>
+      <td>${u.tower} / ${u.floor===0?"Ground":"Fl "+u.floor}</td>
+      <td>${u.config}</td>
+      <td>${u.carpet} sq.ft</td>
+      <td><code>${u.meshNodeId}</code></td>
+      <td><strong>${fmtINR(u.totalPrice)}</strong></td>
+      <td><span class="pill" style="background:${STATUS_COLOR[u.status]}">${u.status}</span></td>
+      <td><button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="inspectFromInv('${u.id}')">Inspect</button></td>
+    </tr>
+  `).join("");
+}
+
+function inspectFromInv(id) { selectUnitById(id); switchTab("explorer"); }
+
+function openBookingModal() {
+  if (!selectedUnit || selectedUnit.status !== "AVAILABLE") return;
+  const token = selectedUnit.unitType === "COMMERCIAL" ? 100000 : 50000;
+  document.getElementById("m-unit-title").textContent = `Book Unit ${selectedUnit.unitNumber} (${selectedUnit.config})`;
+  document.getElementById("m-token-info").textContent = `Token Amount: ${fmtINR(token)} • Agreement Value: ${fmtINR(selectedUnit.totalPrice)} • Hold TTL: 20 min`;
+  document.getElementById("booking-modal").classList.add("open");
+}
+function closeBookingModal() { document.getElementById("booking-modal").classList.remove("open"); }
+
+function confirmBooking() {
+  const name = document.getElementById("b-name").value.trim() || "Walk-in Buyer";
+  const mobile = document.getElementById("b-mobile").value.trim() || "9822099999";
+  const token = selectedUnit.unitType === "COMMERCIAL" ? 100000 : 50000;
+  selectedUnit.status = "BOOKED";
+  bookings.unshift({
+    ref: `PRJ01-2026-${Math.floor(10500 + Math.random()*89000)}`,
+    unit: selectedUnit.unitNumber, buyer: name, token, value: selectedUnit.totalPrice, status: "CONFIRMED"
+  });
+  leads.unshift({ name, mobile: "+91" + mobile.replace(/\D/g,"").slice(-10), config: selectedUnit.config, source: "WEBSITE", exec: executives[rrIndex++ % executives.length], stage: "BOOKED", dup: false });
+  closeBookingModal();
+  selectUnit(selectedUnit);
+  renderInventory(); renderCRM(); renderDashboard();
+}
+
+function submitLead(e) {
+  e.preventDefault();
+  const name = document.getElementById("l-name").value.trim();
+  const digits = document.getElementById("l-mobile").value.replace(/\D/g, "").slice(-10);
+  const mobile = "+91" + digits;
+  const config = document.getElementById("l-config").value;
+  const source = document.getElementById("l-source").value;
+  const existing = leads.find(l => l.mobile === mobile && !l.dup);
+  const exec = existing ? existing.exec : executives[rrIndex++ % executives.length];
+
+  leads.unshift({ name, mobile, config, source, exec, stage: existing ? "DUPLICATE_FLAGGED" : "NEW", dup: !!existing });
+  const alertEl = document.getElementById("lead-alert");
+  alertEl.className = "alert " + (existing ? "warn" : "ok");
+  alertEl.textContent = existing
+    ? `Duplicate detected for ${mobile}! Original owner preserved: ${exec}.`
+    : `Lead captured & allocated via round-robin to ${exec}.`;
+  e.target.reset();
+  renderCRM(); renderDashboard();
+}
+
+function renderCRM() {
+  document.getElementById("crm-tbody").innerHTML = leads.map(l => `
+    <tr>
+      <td><strong>${l.name}</strong></td>
+      <td>${l.mobile}</td>
+      <td>${l.config}</td>
+      <td>${l.source}</td>
+      <td>${l.exec}</td>
+      <td><span class="pill" style="background:${l.dup ? "#D9822B" : "#132238"}">${l.stage}</span></td>
+    </tr>
+  `).join("");
+}
+
+function renderDashboard() {
+  const avail = units.filter(u => u.status === "AVAILABLE").length;
+  const bookedSold = units.filter(u => u.status === "BOOKED" || u.status === "SOLD");
+  const resVal = bookedSold.filter(u => u.unitType === "RESIDENTIAL").reduce((s, u) => s + u.totalPrice, 0);
+  const commVal = bookedSold.filter(u => u.unitType === "COMMERCIAL").reduce((s, u) => s + u.totalPrice, 0);
+  const collected = bookings.reduce((s, b) => s + b.token, 0);
+  const totalSales = resVal + commVal;
+  const uniqueLeads = leads.filter(l => !l.dup);
+  const conv = uniqueLeads.length ? ((uniqueLeads.filter(l => l.stage === "BOOKED").length / uniqueLeads.length) * 100).toFixed(1) : "0.0";
+  const commPayable = Math.round(totalSales * 0.015);
+
+  const kpis = [
+    ["Total Inventory", units.length + " Units"],
+    ["Available Units", avail + " Units"],
+    ["Booked / Sold", bookedSold.length + " Units"],
+    ["Residential Sales Value", fmtINR(resVal)],
+    ["Commercial Sales Value", fmtINR(commVal)],
+    ["Unique Enquiries", uniqueLeads.length],
+    ["Lead Conversion Ratio", conv + "%"],
+    ["Token Collected", fmtINR(collected)],
+    ["Pending Collection", fmtINR(Math.max(0, totalSales - collected))],
+    ["Broker Commission (1.5%)", fmtINR(commPayable)]
+  ];
+
+  document.getElementById("kpi-grid").innerHTML = kpis.map(k => `
+    <div class="kpi-card"><div class="kpi-label">${k[0]}</div><div class="kpi-val">${k[1]}</div></div>
+  `).join("");
+
+  document.getElementById("bookings-tbody").innerHTML = bookings.map(b => `
+    <tr>
+      <td><strong>${b.ref}</strong></td><td>${b.unit}</td><td>${b.buyer}</td>
+      <td>${fmtINR(b.token)}</td><td>${fmtINR(b.value)}</td>
+      <td><span class="pill" style="background:var(--st-avail)">${b.status}</span></td>
+    </tr>
+  `).join("");
+}
+
+function exportCSV() {
+  const header = "Unit,Tower,Floor,Config,CarpetSqft,TotalPriceINR,Status\n";
+  const body = units.map(u => `${u.unitNumber},${u.tower},${u.floor},${u.config},${u.carpet},${u.totalPrice},${u.status}`).join("\n");
+  const blob = new Blob([header + body], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "sahyadri-greens-live-inventory.csv";
+  a.click();
+}
+
+function switchTab(tab) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + tab));
+  if (tab === "explorer") render3D();
+}
+document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+document.querySelectorAll(".lang-btn").forEach(b => b.addEventListener("click", () => {
+  const l = I18N[b.dataset.lang];
+  document.querySelectorAll(".lang-btn").forEach(x => x.classList.toggle("active", x === b));
+  document.getElementById("t-brand").textContent = l.brand;
+  document.getElementById("t-tab-3d").textContent = l.tab3d;
+  document.getElementById("t-tab-inv").textContent = l.tabInv;
+  document.getElementById("t-tab-crm").textContent = l.tabCrm;
+  document.getElementById("t-tab-dash").textContent = l.tabDash;
+  document.getElementById("t-title").textContent = l.title;
+  document.getElementById("t-sub").textContent = l.sub;
+  document.getElementById("t-cta-visit").textContent = l.ctaVisit;
+  document.getElementById("t-cta-kpi").textContent = l.ctaKpi;
+}));
+
+window.addEventListener("resize", render3D);
+selectUnit(units[0]);
+renderInventory();
+renderCRM();
+renderDashboard();
+</script>
+</body>
+</html>
